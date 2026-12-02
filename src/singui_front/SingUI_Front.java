@@ -17,7 +17,7 @@ public class SingUI_Front extends Application {
 
         changeView("sign_in");
 
-        primaryStage.setTitle("Misenplace - Smart Restaurant");
+        primaryStage.setTitle("Sing - Smart Restaurant");
         primaryStage.getIcons().add(
                 new Image(SingUI_Front.class.getResourceAsStream("/views/res/images/icon.png")));
         primaryStage.show();
@@ -27,7 +27,7 @@ public class SingUI_Front extends Application {
 
         Parent root = FXMLLoader.load(
             SingUI_Front.class.getResource(
-                "../views/res/models/" + view + ".fxml"
+                "/views/res/models/" + view + ".fxml"
             )
         );
 

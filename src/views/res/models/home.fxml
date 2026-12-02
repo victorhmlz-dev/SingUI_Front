@@ -33,74 +33,9 @@
             styleClass="home-root" stylesheets="@home.css"
             prefWidth="1440" prefHeight="960">
 
-    <!-- SIDEBAR -->
+    <!-- Menú lateral reutilizable -->
     <left>
-        <StackPane styleClass="sidebar" prefWidth="200" minWidth="200">
-
-            <VBox styleClass="sidebar-content">
-
-                <!-- Logo -->
-                <VBox styleClass="logo-box">
-                    <ImageView styleClass="logo-image" fitWidth="72" preserveRatio="true" smooth="true">
-                        <image>
-                            <Image url="@../images/icon_.png"/>
-                        </image>
-                    </ImageView>
-                    <Label styleClass="logo-text" text="misenplace"/>
-                </VBox>
-
-                <!-- Navigation -->
-                <fx:define>
-                    <ToggleGroup fx:id="navGroup"/>
-                </fx:define>
-
-                <VBox styleClass="nav-box">
-                    <ToggleButton fx:id="navHome" styleClass="nav-item" text="Inicio"
-                                  toggleGroup="$navGroup" selected="true" maxWidth="Infinity"
-                                  onAction="#handleNavigation">
-                        <graphic><Region styleClass="icon, nav-icon, icon-home"/></graphic>
-                    </ToggleButton>
-                    <ToggleButton fx:id="navRestaurants" styleClass="nav-item" text="Restaurantes"
-                                  toggleGroup="$navGroup" maxWidth="Infinity"
-                                  onAction="#handleNavigation">
-                        <graphic><Region styleClass="icon, nav-icon, icon-store"/></graphic>
-                    </ToggleButton>
-                    <ToggleButton fx:id="navReservations" styleClass="nav-item" text="Reservas"
-                                  toggleGroup="$navGroup" maxWidth="Infinity"
-                                  onAction="#handleNavigation">
-                        <graphic><Region styleClass="icon, nav-icon, icon-calendar"/></graphic>
-                    </ToggleButton>
-                    <ToggleButton fx:id="navOrders" styleClass="nav-item" text="Pedidos"
-                                  toggleGroup="$navGroup" maxWidth="Infinity"
-                                  onAction="#handleNavigation">
-                        <graphic><Region styleClass="icon, nav-icon, icon-cloche"/></graphic>
-                    </ToggleButton>
-                    <ToggleButton fx:id="navReports" styleClass="nav-item" text="Reportes"
-                                  toggleGroup="$navGroup" maxWidth="Infinity"
-                                  onAction="#handleNavigation">
-                        <graphic><Region styleClass="icon, nav-icon, icon-chart"/></graphic>
-                    </ToggleButton>
-                    <ToggleButton fx:id="navSettings" styleClass="nav-item" text="Configuración"
-                                  toggleGroup="$navGroup" maxWidth="Infinity"
-                                  onAction="#handleNavigation">
-                        <graphic><Region styleClass="icon, nav-icon, icon-settings"/></graphic>
-                    </ToggleButton>
-                </VBox>
-
-                <Region VBox.vgrow="ALWAYS"/>
-
-                <!-- Promo card -->
-                <VBox styleClass="promo-card">
-                    <Region styleClass="icon, icon-rocket, promo-icon"/>
-                    <Label styleClass="promo-title" text="Impulsa tu restaurante" wrapText="true"/>
-                    <Label styleClass="promo-text" text="Gestiona, crece y destaca." wrapText="true"/>
-                    <Button styleClass="promo-button" text="Descubrir" contentDisplay="RIGHT"
-                            onAction="#handleDiscover">
-                        <graphic><Region styleClass="icon, icon-arrow, icon-xs"/></graphic>
-                    </Button>
-                </VBox>
-            </VBox>
-        </StackPane>
+        <fx:include fx:id="menu" source="menu.xml"/>
     </left>
 
     <!-- MAIN -->

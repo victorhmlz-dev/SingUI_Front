@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+           fx:controller="controllers.Menu"
+           styleClass="sidebar" stylesheets="@menu.css"
+           prefWidth="200" minWidth="200">
+
+    <fx:define>
+        <ToggleGroup fx:id="navGroup"/>
+    </fx:define>
+
+    <VBox styleClass="sidebar-content">
+
+        <!-- Logo -->
+        <VBox styleClass="logo-box">
+            <ImageView styleClass="logo-image" fitWidth="110" preserveRatio="true" smooth="true">
+                <image><Image url="@../images/icon_.png"/></image>
+            </ImageView>
+        </VBox>
+
+        <!-- Navigation -->
+        <VBox styleClass="nav-box">
+            <ToggleButton fx:id="navHome" styleClass="nav-item" text="Inicio"
+                          toggleGroup="$navGroup" maxWidth="Infinity" onAction="#handleNavigation">
+                <graphic><Region styleClass="icon, nav-icon, icon-home"/></graphic>
+            </ToggleButton>
+            <ToggleButton fx:id="navRestaurants" styleClass="nav-item" text="Restaurantes"
+                          toggleGroup="$navGroup" maxWidth="Infinity" onAction="#handleNavigation">
+                <graphic><Region styleClass="icon, nav-icon, icon-store"/></graphic>
+            </ToggleButton>
+            <ToggleButton fx:id="navReservations" styleClass="nav-item" text="Reservas"
+                          toggleGroup="$navGroup" maxWidth="Infinity" onAction="#handleNavigation">
+                <graphic><Region styleClass="icon, nav-icon, icon-calendar"/></graphic>
+            </ToggleButton>
+            <ToggleButton fx:id="navOrders" styleClass="nav-item" text="Pedidos"
+                          toggleGroup="$navGroup" maxWidth="Infinity" onAction="#handleNavigation">
+                <graphic><Region styleClass="icon, nav-icon, icon-cloche"/></graphic>
+            </ToggleButton>
+            <ToggleButton fx:id="navReports" styleClass="nav-item" text="Reportes"
+                          toggleGroup="$navGroup" maxWidth="Infinity" onAction="#handleNavigation">
+                <graphic><Region styleClass="icon, nav-icon, icon-chart"/></graphic>
+            </ToggleButton>
+            <ToggleButton fx:id="navSettings" styleClass="nav-item" text="Configuración"
+                          toggleGroup="$navGroup" maxWidth="Infinity" onAction="#handleNavigation">
+                <graphic><Region styleClass="icon, nav-icon, icon-settings"/></graphic>
+            </ToggleButton>
+        </VBox>
+
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <!-- Promo Card-->
+        <VBox styleClass="promo-card">
+            <Region styleClass="icon, icon-rocket, promo-icon"/>
+            <Label styleClass="promo-title" text="Impulsa tu restaurante" wrapText="true"/>
+            <Label styleClass="promo-text" text="Gestiona, crece y destaca." wrapText="true"/>
+            <Button styleClass="promo-button" text="Descubrir" contentDisplay="RIGHT"
+                    onAction="#handleDiscover">
+                <graphic><Region styleClass="icon, icon-arrow, icon-xs"/></graphic>
+            </Button>
+        </VBox>
+    </VBox>
+</StackPane>

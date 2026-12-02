@@ -15,14 +15,14 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
-import javafx.scene.control.ToggleButton;
-import javafx.scene.control.ToggleGroup;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 import singui_front.model.User;
 import singui_front.session.Session;
 import singui_front.util.ComingSoonPopup;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Controlador del panel principal (home.fxml).
@@ -33,11 +33,11 @@ public class Home {
 
     private static final String SIGN_IN_FXML         = "/views/res/models/sign_in.fxml";
     private static final String CHANGE_PASSWORD_FXML = "/views/res/models/change_password.fxml";
-
+    private static final Logger LOGGER = Logger.getLogger(Home.class.getName());
     // ---------- Nodos del FXML ----------
 
-    @FXML private ToggleGroup navGroup;
-    @FXML private ToggleButton navHome;
+    /** Controlador del menú lateral incluido (fx:id="menu"). */
+    @FXML private Menu menuController;
     @FXML private ComboBox<String> periodCombo;
     @FXML private AreaChart<String, Number> activityChart;
     @FXML private NumberAxis yAxis;
@@ -52,18 +52,14 @@ public class Home {
         // Sin sesión no se puede estar en Home: volver a Sign In.
         // runLater porque durante initialize() la escena todavía no existe.
         if (!Session.isLoggedIn()) {
-            Platform.runLater(() -> navigateTo(SIGN_IN_FXML));
+            Platform.runLater(this::navSignIn);
             return;
         }
 
         showUser(Session.getCurrentUser());
 
-        // En la barra lateral siempre hay una opción seleccionada.
-        navGroup.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
-            if (newToggle == null) {
-                oldToggle.setSelected(true);
-            }
-        });
+        // Opción activa del menú lateral.
+        menuController.setActive(Menu.Option.HOME);
 
         // Eje Y en miles: 1000 -> "1k".
         yAxis.setTickLabelFormatter(new StringConverter<Number>() {
@@ -80,7 +76,12 @@ public class Home {
 
         loadChart();
     }
-
+    
+    //----------- Navigation ------------
+    private void navSignIn(){
+        navigateTo(SIGN_IN_FXML);
+    }
+    
     // ---------- Usuario ----------
 
     /** Pinta nombre completo e iniciales en el menú de usuario. */
@@ -131,7 +132,7 @@ public class Home {
     /** Abre Change password. ChangePassword obtiene el usuario de Session. */
     @FXML
     private void handleChangePassword(ActionEvent event) {
-        navigateTo(CHANGE_PASSWORD_FXML);
+        openChangePassword();
     }
 
     /** Cierra la sesión y vuelve a Sign In. */
@@ -158,11 +159,24 @@ public class Home {
             Stage stage = (Stage) userMenu.getScene().getWindow();
             stage.setScene(new Scene(root));
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Could not load view " + fxmlPath, e);
             showErrorAlert("Error", "Could not load the view: " + fxmlPath);
         }
     }
-
+    
+    private void openChangePassword() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(CHANGE_PASSWORD_FXML));
+            Parent root = loader.load();
+            ChangePassword controller = loader.getController();   // aquí sí es seguro: sabes qué FXML es
+            controller.setStage((Stage) userMenu.getScene().getWindow());
+            controller.initStage(root);
+        } catch (IOException e) {
+            LOGGER.log(Level.SEVERE, "Could not load Change Password", e);
+            showErrorAlert("Error", "Could not load the view: " + CHANGE_PASSWORD_FXML);
+        }
+    }
+    
     private void showErrorAlert(String title, String content) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(title);
@@ -176,8 +190,6 @@ public class Home {
 
     // ---------- Acciones pendientes de implementar(Será SCHINCHAN)----------
 
-    @FXML private void handleNavigation(ActionEvent event)          { comingSoon(); }
-    @FXML private void handleDiscover(ActionEvent event)            { comingSoon(); }
     @FXML private void handleNotifications(ActionEvent event)       { comingSoon(); }
     @FXML private void handleProfile(ActionEvent event)             { comingSoon(); }
     @FXML private void handleDemo(ActionEvent event)                { comingSoon(); }

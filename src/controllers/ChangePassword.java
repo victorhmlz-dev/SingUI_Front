@@ -7,7 +7,10 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import javafx.application.Platform;
+import javafx.beans.value.ObservableValue;
 import javafx.concurrent.Task;
+import javafx.concurrent.WorkerStateEvent;
+import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -16,11 +19,14 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.stage.Stage;
 import singui_front.model.User;
 import singui_front.session.Session;
 import singui_front.util.PasswordPolicy;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * @author Victor
@@ -42,6 +48,14 @@ public class ChangePassword {
 
     private static final String ERROR_STYLE   = "auth-error";
     private static final String SUCCESS_STYLE = "auth-success";
+    
+    private static final Logger LOGGER = Logger.getLogger(ChangePassword.class.getName());
+    
+    /**
+     * LOGGER.severe()
+     * LOGGER.warning()
+     * LOGGER.info()
+     */
 
     // ---------- Nodos del FXML ----------
 
@@ -59,14 +73,71 @@ public class ChangePassword {
     @FXML private Label messageLabel;
     @FXML private Button updatePasswordButton;
     @FXML private Button backButton;
+    
+    
 
     // ---------- Inicialización ----------
+    
+    /**
+     * REEMPLAZO INICIALIZE
+     * 
+     */
+    private Stage stage;
 
+    public void setStage(Stage stage) {
+        this.stage = stage;
+    }
+
+    /** Lo llama quien abre la ventana, después de cargar el FXML. */
+    public void initStage(Parent root) {
+        LOGGER.info("Initializing Change Password window");
+
+        // Sin sesión no se puede cambiar la contraseña: volver a Sign In.
+        // Va lo primero, antes de montar esta escena.
+        if (!Session.isLoggedIn()) {
+                LOGGER.warning("No active session; redirecting to Sign In");
+                navigateTo(SIGN_IN_FXML);
+            return;
+        }
+
+        // Escena y ventana
+        Scene scene = new Scene(root);
+        stage.setScene(scene);
+        stage.setTitle("Change Password");
+
+        // Mostrar/ocultar contraseña
+        linkPasswordToggle(currentPasswordField, currentPasswordVisibleField, currentPasswordToggle);
+        linkPasswordToggle(newPasswordField, newPasswordVisibleField, newPasswordToggle);
+
+        // Fortaleza en vivo de la nueva contraseña
+        newPasswordField.textProperty().addListener((obs, oldValue, newValue) -> updatePasswordStrength());
+
+        // Al escribir en cualquier campo, se oculta el mensaje
+        currentPasswordField.textProperty().addListener((obs, oldValue, newValue) -> clearMessage());
+        newPasswordField.textProperty().addListener((obs, oldValue, newValue) -> clearMessage());
+        confirmPasswordField.textProperty().addListener((obs, oldValue, newValue) -> clearMessage());
+
+        // La etiqueta de fortaleza solo ocupa espacio cuando tiene texto
+        strengthLabel.managedProperty().bind(strengthLabel.textProperty().isNotEmpty());
+        strengthLabel.visibleProperty().bind(strengthLabel.textProperty().isNotEmpty());
+
+        // Estado inicial
+        clearMessage();
+        strengthLabel.setText("");
+
+        stage.show();
+        currentPasswordField.requestFocus();   // ya hay escena: no hace falta Platform.runLater
+
+        LOGGER.info("Change Password window ready for user id " + Session.getCurrentUser().getId());
+    }
+    
+    //-----------------------------------------
+    
     @FXML
     public void initialize() {
         // Sin sesión no se puede cambiar la contraseña: volver a Sign In.
         if (!Session.isLoggedIn()) {
-            Platform.runLater(() -> navigateTo(SIGN_IN_FXML));
+            Platform.runLater(this::navSignIn);
             return;
         }
 
@@ -75,12 +146,12 @@ public class ChangePassword {
         linkPasswordToggle(newPasswordField, newPasswordVisibleField, newPasswordToggle);
 
         // Fortaleza en vivo de la nueva contraseña.
-        newPasswordField.textProperty().addListener((obs, oldValue, newValue) -> updatePasswordStrength());
+        newPasswordField.textProperty().addListener(this::passwordStrg);
 
         // Al escribir en cualquier campo, se oculta el mensaje.
-        currentPasswordField.textProperty().addListener((obs, oldValue, newValue) -> clearMessage());
-        newPasswordField.textProperty().addListener((obs, oldValue, newValue) -> clearMessage());
-        confirmPasswordField.textProperty().addListener((obs, oldValue, newValue) -> clearMessage());
+        currentPasswordField.textProperty().addListener(this::hiddingMessage);
+        newPasswordField.textProperty().addListener(this::hiddingMessage);
+        confirmPasswordField.textProperty().addListener(this::hiddingMessage);
 
         // La etiqueta de fortaleza solo ocupa espacio cuando tiene texto.
         strengthLabel.managedProperty().bind(strengthLabel.textProperty().isNotEmpty());
@@ -88,8 +159,35 @@ public class ChangePassword {
 
         clearMessage();
         strengthLabel.setText("");
-        Platform.runLater(() -> currentPasswordField.requestFocus());
+        Platform.runLater(this::focusing);
     }
+    
+    /***
+     * 
+     */
+    
+    // ---------- Listeners ----------
+    // addListener() espera un objeto que implemente la interface ChangeListener<T> 
+    // por eso los parametros. Es decir, el metodo debe tener esa firma (de contrato)
+    
+    private void passwordStrg(ObservableValue<? extends String>obs,
+                              String oldValue,
+                              String newValue){
+        updatePasswordStrength();
+    }
+    
+    private void hiddingMessage(ObservableValue<? extends String>obs,
+                                String oldValue,
+                                String newValue){
+        clearMessage();
+    }
+    
+    private void focusing(){
+        currentPasswordField.requestFocus();
+    }
+    
+    //--------------------------------
+    
 
     /** Sincroniza PasswordField y TextField y alterna cuál se ve según el ToggleButton. */
     private void linkPasswordToggle(PasswordField hidden, TextField visible, ToggleButton toggle) {
@@ -199,28 +297,33 @@ public class ChangePassword {
         // Botón desactivado mientras dura la petición.
         updatePasswordButton.disableProperty().bind(task.runningProperty());
 
-        task.setOnSucceeded(e -> {
-            user.setPassword(newPwd);          // Session ya refleja la nueva contraseña
-            resetForm();
-            showSuccess("Your password has been updated.");
-        });
+        task.setOnSucceeded(this::successfull);
 
-        task.setOnFailed(e -> {
-            Throwable ex = task.getException();
-            ex.printStackTrace();
-            if (ex instanceof ProcessingException) {
-                showError("Could not connect to the server.");
-            } else if (ex instanceof WebApplicationException) {
-                int status = ((WebApplicationException) ex).getResponse().getStatus();
-                showError("The server rejected the change (HTTP " + status + ").");
-            } else {
-                showError("An unexpected error occurred. Please try again later.");
-            }
-        });
+        task.setOnFailed(this::failed);
 
         Thread thread = new Thread(task, "change-password-request");
         thread.setDaemon(true);
         thread.start();
+    }
+    
+    //----------- Events Utils --------------
+    private void successfull(Event e){
+        Session.getCurrentUser().setPassword(newPasswordField.getText());
+        resetForm();
+        showSuccess("Your password has been updated.");
+    }
+    
+    private void failed(WorkerStateEvent e){
+        Throwable ex = e.getSource().getException();
+        ex.printStackTrace();
+        if (ex instanceof ProcessingException) {
+            showError("Could not connect to the server.");
+        } else if (ex instanceof WebApplicationException) {
+            int status = ((WebApplicationException) ex).getResponse().getStatus();
+            showError("The server rejected the change (HTTP " + status + ").");
+        } else {
+            showError("An unexpected error occurred. Please try again later.");
+        }
     }
 
     /** Copia de todos los campos del usuario (el PUT sustituye el registro completo). */
@@ -255,7 +358,12 @@ public class ChangePassword {
     }
 
     // ---------- Navegación ----------
+    
+    private void navSignIn(){
+        navigateTo(SIGN_IN_FXML);
+    }
 
+    //MODIFICANDO INICIALIZE
     private void navigateTo(String fxmlPath) {
         URL resource = getClass().getResource(fxmlPath);
         if (resource == null) {
@@ -264,10 +372,9 @@ public class ChangePassword {
         }
         try {
             Parent root = FXMLLoader.load(resource);
-            Stage stage = (Stage) backButton.getScene().getWindow();
             stage.setScene(new Scene(root));
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Could not load view " + fxmlPath, e);
             showError("Could not load the view: " + fxmlPath);
         }
     }
