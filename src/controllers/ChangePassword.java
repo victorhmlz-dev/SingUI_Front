@@ -89,7 +89,7 @@ public class ChangePassword {
         newPasswordField.textProperty().addListener((obs, oldValue, newValue) -> clearMessage());
         confirmPasswordField.textProperty().addListener((obs, oldValue, newValue) -> clearMessage());
         
-        updatePasswordButton.setOnAction(this::handleChange);
+        updatePasswordButton.setOnAction(this::handleChangePassword);
 
         // La etiqueta de fortaleza solo ocupa espacio cuando tiene texto.
         strengthLabel.managedProperty().bind(strengthLabel.textProperty().isNotEmpty());
@@ -101,10 +101,6 @@ public class ChangePassword {
     }
     
     // ------------- Action -----------------------
-    
-    private void handleChange(Event e){
-        handleChangePassword();
-    }
 
     /** Sincroniza PasswordField y TextField y alterna cuál se ve según el ToggleButton. */
     private void linkPasswordToggle(PasswordField hidden, TextField visible, ToggleButton toggle) {
@@ -126,7 +122,7 @@ public class ChangePassword {
     // ---------- Acciones ----------
 
     @FXML
-    private void handleChangePassword() {
+    private void handleChangePassword(ActionEvent e) {
         clearMessage();
 
         User user = Session.getCurrentUser();
