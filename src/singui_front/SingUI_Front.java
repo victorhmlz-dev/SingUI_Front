@@ -8,14 +8,14 @@ import javafx.stage.Stage;
 import javafx.scene.image.Image;
 
 public class SingUI_Front extends Application {
-
+    
     private static Stage primaryStage;
 
     @Override
     public void start(Stage stage) throws Exception {
         primaryStage = stage;
 
-        changeView("sign_in");
+        changeView("menu");
 
         primaryStage.setTitle("Misenplace - Smart Restaurant");
         primaryStage.getIcons().add(
@@ -32,6 +32,7 @@ public class SingUI_Front extends Application {
         );
 
         primaryStage.setScene(new Scene(root));
+        
     }
 
     public static void main(String[] args) {

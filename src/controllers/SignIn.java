@@ -1,7 +1,7 @@
 package controllers;
 
 import SignUI_Front.client.UserRESTClient;
-import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.GenericType;
 import java.io.IOException;
@@ -26,7 +26,6 @@ import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 import singui_front.model.User;
 import singui_front.session.Session;
-import java.util.logging.Level;
 
 
 /**
@@ -42,7 +41,9 @@ import java.util.logging.Level;
  *
  */
 public class SignIn {
-
+    //crear logger    
+    private static final java.util.logging.Logger LOGGER = java.util.logging.Logger.getLogger(SignIn.class.getName());
+    
     /** Formato de email: usuario@dominio.ext (extensión de al menos 2 letras). */
     private static final Pattern EMAIL_PATTERN =
             Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[A-Za-z]{2,}$");
@@ -165,14 +166,15 @@ public class SignIn {
                     User user = users.get(0);
                     return password.equals(user.getPassword()) ? user : null;
 
-                }catch (Exception e) {
-                    LOGGER.log(Level.SEVERE, "Server unavailable", e);
-                }
-
-                    finally {
+                    } catch (WebApplicationException e) {
+                    LOGGER.severe("WebApplicationException during authentication");
+                    throw new RuntimeException("Server API error: check logs for details.");
+                } catch (ProcessingException e) {
+                    LOGGER.severe("IO Exception during authentication");
+                    throw new RuntimeException("Network connectivity issue.");
+                } finally {
                     client.close();                        // liberar la conexión siempre
                 }
-                return null;
             }
         };
         
@@ -191,15 +193,18 @@ public class SignIn {
             }
         });
 
-        // Error de red o del servidor (SI-10).
-        task.setOnFailed(w -> {
-            passwordField.clear();
-            if (task.getException() != null) {
-                task.getException().printStackTrace();
-            }
-            showError("Internal server error: try again or contact support");
+        // Error de red o del servidor WebApplicationException (SI-10).
+                task.setOnFailed(e -> {
+            Throwable exception = task.getException();
+            LOGGER.severe("Authentication Task Failed: " + exception); // Log the failure
+            showError("A network or server error occurred. Please try again.");
+            
+            focusPassword(); // Set focus back to password field
         });
+
         
+        
+                
         
 
         Thread thread = new Thread(task, "rest-auth-thread");
@@ -295,14 +300,4 @@ public class SignIn {
         Platform.runLater(() -> focusPassword()); 
     }
 
-    private static class LOGGER {
-
-        private static void log(Level SEVERE, String server_unavailable, Exception e) {
-            throw new UnsupportedOperationException("Not supported yet.");
-        }
-
-        public LOGGER() {
-           
-        }
-    }
 }

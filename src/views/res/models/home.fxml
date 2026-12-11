@@ -31,7 +31,7 @@
 <BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
             fx:controller="controllers.Home"
             styleClass="home-root" stylesheets="@home.css"
-            prefWidth="1440" prefHeight="960">
+            prefWidth="1366" prefHeight="768">
 
     <!-- SIDEBAR -->
     <left>
