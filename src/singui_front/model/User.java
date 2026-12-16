@@ -1,48 +1,65 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
 package singui_front.model;
 
-import jakarta.xml.bind.annotation.XmlAccessType;
-import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.json.bind.annotation.JsonbTransient;
 import jakarta.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlTransient;
 import java.io.Serializable;
-import java.math.BigInteger;
+import javafx.beans.property.SimpleStringProperty;
 
 /**
  *
- * @author teo
+ * @author victo
  */
-@XmlRootElement(name = "user")
-@XmlAccessorType(XmlAccessType.FIELD)
+
+@XmlRootElement
 public class User implements Serializable {
 
     private static final long serialVersionUID = 1L;
-
-    private Long id;
+    private Integer id;
     private String firstName;
     private String lastName;
-    private String middleInitial;
-    private String email;
     private String password;
     private String street;
     private String city;
     private String state;
-    private Integer zip;
-    private BigInteger phone;
+    private String zip;
+    
+    private SimpleStringProperty email = new SimpleStringProperty();
+    private SimpleStringProperty phone = new SimpleStringProperty();
+    
+    @XmlTransient
+    private Employee employee;
+    @XmlTransient
+    private Customer customer;
 
     public User() {
     }
 
-    public User(Long id) {
+    public User(Integer id) {
         this.id = id;
     }
 
-    public Long getId() {
+    public User(Integer id, String firstName, String lastName, SimpleStringProperty email) {
+        this.id = id;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+    }
+    
+    // ID
+    public Integer getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 
+    //FirstName
     public String getFirstName() {
         return firstName;
     }
@@ -51,6 +68,7 @@ public class User implements Serializable {
         this.firstName = firstName;
     }
 
+    //LastName
     public String getLastName() {
         return lastName;
     }
@@ -59,22 +77,20 @@ public class User implements Serializable {
         this.lastName = lastName;
     }
 
-    public String getMiddleInitial() {
-        return middleInitial;
-    }
-
-    public void setMiddleInitial(String middleInitial) {
-        this.middleInitial = middleInitial;
-    }
-
-    public String getEmail() {
+    // Email (SimpleProperty)
+    public SimpleStringProperty emailProperty() {
         return email;
+    }
+    
+    public String getEmail() {
+        return email.get();
     }
 
     public void setEmail(String email) {
-        this.email = email;
+        this.email.set(email);
     }
-
+    
+    // Password
     public String getPassword() {
         return password;
     }
@@ -83,6 +99,7 @@ public class User implements Serializable {
         this.password = password;
     }
 
+    // Street
     public String getStreet() {
         return street;
     }
@@ -91,6 +108,7 @@ public class User implements Serializable {
         this.street = street;
     }
 
+    // City
     public String getCity() {
         return city;
     }
@@ -99,6 +117,7 @@ public class User implements Serializable {
         this.city = city;
     }
 
+    // State
     public String getState() {
         return state;
     }
@@ -107,20 +126,46 @@ public class User implements Serializable {
         this.state = state;
     }
 
-    public Integer getZip() {
+    // ZIP
+    public String getZip() {
         return zip;
     }
 
-    public void setZip(Integer zip) {
+    public void setZip(String zip) {
         this.zip = zip;
     }
 
-    public BigInteger getPhone() {
+    // Phone (SimpleProperty)
+    public SimpleStringProperty phoneProperty() {
         return phone;
     }
+    
+    public String getPhone() {
+        return phone.get();
+    }
 
-    public void setPhone(BigInteger phone) {
-        this.phone = phone;
+    public void setPhone(String phone) {
+        this.phone.set(phone);
+    }
+
+    @XmlTransient
+    @JsonbTransient
+    public Employee getEmployee() {
+        return employee;
+    }
+
+    public void setEmployee(Employee employee) {
+        this.employee = employee;
+    }
+
+    @XmlTransient
+    @JsonbTransient
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
     }
 
     @Override
@@ -132,6 +177,7 @@ public class User implements Serializable {
 
     @Override
     public boolean equals(Object object) {
+        // TODO: Warning - this method won't work in the case the id fields are not set
         if (!(object instanceof User)) {
             return false;
         }
@@ -146,4 +192,5 @@ public class User implements Serializable {
     public String toString() {
         return "Entities.User[ id=" + id + " ]";
     }
+    
 }

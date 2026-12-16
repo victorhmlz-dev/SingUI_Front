@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 import javafx.application.Platform;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -143,6 +144,7 @@ public class SignUp {
             }
         }
 
+        
         String firstName = firstNameField.getText().trim();
         String lastName  = lastNameField.getText().trim();
         String email     = emailField.getText().trim().toLowerCase();   // siempre en minúsculas
@@ -194,7 +196,7 @@ public class SignUp {
         user.setState(state);
         user.setCity(city);
         user.setStreet(street);
-        user.setZip(Integer.valueOf(zip));
+        user.setZip(zip);
 
         registerUser(user);
     }

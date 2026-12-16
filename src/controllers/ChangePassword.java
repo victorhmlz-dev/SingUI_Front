@@ -42,14 +42,10 @@ import java.util.logging.Logger;
  *   4. Solo si el servidor confirma, actualiza la contraseña en Session.
  */
 public class ChangePassword {
-
-    private static final String HOME_FXML    = "/views/res/models/home.fxml";
-    private static final String SIGN_IN_FXML = "/views/res/models/sign_in.fxml";
-
-    private static final String ERROR_STYLE   = "auth-error";
-    private static final String SUCCESS_STYLE = "auth-success";
     
     private static final Logger LOGGER = Logger.getLogger(ChangePassword.class.getName());
+    private static final String ERROR_STYLE   = "auth-error";
+    private static final String SUCCESS_STYLE = "auth-success";
     
     /**
      * LOGGER.severe()
@@ -57,7 +53,7 @@ public class ChangePassword {
      * LOGGER.info()
      */
 
-    // ---------- Nodos del FXML ----------
+    // ---------- FXML nodes ----------
 
     @FXML private PasswordField currentPasswordField;
     @FXML private TextField currentPasswordVisibleField;
@@ -74,64 +70,7 @@ public class ChangePassword {
     @FXML private Button updatePasswordButton;
     @FXML private Button backButton;
     
-    
-
-    // ---------- Inicialización ----------
-    
-    /**
-     * REEMPLAZO INICIALIZE
-     * 
-     */
-    private Stage stage;
-
-    public void setStage(Stage stage) {
-        this.stage = stage;
-    }
-
-    /** Lo llama quien abre la ventana, después de cargar el FXML. */
-    public void initStage(Parent root) {
-        LOGGER.info("Initializing Change Password window");
-
-        // Sin sesión no se puede cambiar la contraseña: volver a Sign In.
-        // Va lo primero, antes de montar esta escena.
-        if (!Session.isLoggedIn()) {
-                LOGGER.warning("No active session; redirecting to Sign In");
-                navigateTo(SIGN_IN_FXML);
-            return;
-        }
-
-        // Escena y ventana
-        Scene scene = new Scene(root);
-        stage.setScene(scene);
-        stage.setTitle("Change Password");
-
-        // Mostrar/ocultar contraseña
-        linkPasswordToggle(currentPasswordField, currentPasswordVisibleField, currentPasswordToggle);
-        linkPasswordToggle(newPasswordField, newPasswordVisibleField, newPasswordToggle);
-
-        // Fortaleza en vivo de la nueva contraseña
-        newPasswordField.textProperty().addListener((obs, oldValue, newValue) -> updatePasswordStrength());
-
-        // Al escribir en cualquier campo, se oculta el mensaje
-        currentPasswordField.textProperty().addListener((obs, oldValue, newValue) -> clearMessage());
-        newPasswordField.textProperty().addListener((obs, oldValue, newValue) -> clearMessage());
-        confirmPasswordField.textProperty().addListener((obs, oldValue, newValue) -> clearMessage());
-
-        // La etiqueta de fortaleza solo ocupa espacio cuando tiene texto
-        strengthLabel.managedProperty().bind(strengthLabel.textProperty().isNotEmpty());
-        strengthLabel.visibleProperty().bind(strengthLabel.textProperty().isNotEmpty());
-
-        // Estado inicial
-        clearMessage();
-        strengthLabel.setText("");
-
-        stage.show();
-        currentPasswordField.requestFocus();   // ya hay escena: no hace falta Platform.runLater
-
-        LOGGER.info("Change Password window ready for user id " + Session.getCurrentUser().getId());
-    }
-    
-    //-----------------------------------------
+    // ---------- Initializing ----------
     
     @FXML
     public void initialize() {
@@ -256,6 +195,8 @@ public class ChangePassword {
 
         saveNewPassword(user, newPwd);
     }
+    
+    // ---------- Navigation ----------
 
     /** Limpia el formulario. */
     @FXML
@@ -267,7 +208,13 @@ public class ChangePassword {
     /** Vuelve a Home. Home lee el usuario de Session. */
     @FXML
     private void handleBack() {
-        navigateTo(HOME_FXML);
+        String view = "home";
+        SceneManager.changeView(view);
+    }
+    
+    private void navSignIn(){
+        String view = "sign_in";
+        SceneManager.changeView(view);
     }
 
     // ---------- Guardado en el backend ----------
@@ -315,13 +262,15 @@ public class ChangePassword {
     
     private void failed(WorkerStateEvent e){
         Throwable ex = e.getSource().getException();
-        ex.printStackTrace();
         if (ex instanceof ProcessingException) {
+            LOGGER.severe("Could not connect to the server.");
             showError("Could not connect to the server.");
         } else if (ex instanceof WebApplicationException) {
+            LOGGER.severe("The server rejected the change.");
             int status = ((WebApplicationException) ex).getResponse().getStatus();
             showError("The server rejected the change (HTTP " + status + ").");
         } else {
+            LOGGER.severe("An unexpected error occurred. Please try again later.");
             showError("An unexpected error occurred. Please try again later.");
         }
     }
@@ -331,7 +280,6 @@ public class ChangePassword {
         User copy = new User(source.getId());
         copy.setFirstName(source.getFirstName());
         copy.setLastName(source.getLastName());
-        copy.setMiddleInitial(source.getMiddleInitial());
         copy.setEmail(source.getEmail());
         copy.setPassword(source.getPassword());
         copy.setStreet(source.getStreet());
@@ -355,29 +303,7 @@ public class ChangePassword {
         strengthLabel.setText(errors.isEmpty()
                 ? "Strength: " + PasswordPolicy.strength(pwd).label()
                 : String.join(" ", errors));
-    }
-
-    // ---------- Navegación ----------
-    
-    private void navSignIn(){
-        navigateTo(SIGN_IN_FXML);
-    }
-
-    //MODIFICANDO INICIALIZE
-    private void navigateTo(String fxmlPath) {
-        URL resource = getClass().getResource(fxmlPath);
-        if (resource == null) {
-            showError("View not found: " + fxmlPath);
-            return;
-        }
-        try {
-            Parent root = FXMLLoader.load(resource);
-            stage.setScene(new Scene(root));
-        } catch (IOException e) {
-            LOGGER.log(Level.SEVERE, "Could not load view " + fxmlPath, e);
-            showError("Could not load the view: " + fxmlPath);
-        }
-    }
+    } 
 
     // ---------- Utilidades de interfaz ----------
 
@@ -405,7 +331,6 @@ public class ChangePassword {
     private void showSuccess(String message) { showMessage(message, SUCCESS_STYLE); }
 
     private void showMessage(String message, String styleClass) {
-        messageLabel.getStyleClass().removeAll(ERROR_STYLE, SUCCESS_STYLE);
         messageLabel.getStyleClass().add(styleClass);
         messageLabel.setText(message);
         messageLabel.setVisible(true);

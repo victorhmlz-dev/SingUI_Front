@@ -23,6 +23,7 @@ import singui_front.session.Session;
 import singui_front.util.ComingSoonPopup;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import singui_front.SingUI_Front;
 
 /**
  * Controlador del panel principal (home.fxml).
@@ -30,10 +31,8 @@ import java.util.logging.Logger;
  * Los datos del usuario se leen de {@link Session}; no se pasan entre pantallas.
  */
 public class Home {
-
-    private static final String SIGN_IN_FXML         = "/views/res/models/sign_in.fxml";
-    private static final String CHANGE_PASSWORD_FXML = "/views/res/models/change_password.fxml";
     private static final Logger LOGGER = Logger.getLogger(Home.class.getName());
+    
     // ---------- Nodos del FXML ----------
 
     /** Controlador del menú lateral incluido (fx:id="menu"). */
@@ -49,8 +48,8 @@ public class Home {
 
     @FXML
     private void initialize() {
-        // Sin sesión no se puede estar en Home: volver a Sign In.
-        // runLater porque durante initialize() la escena todavía no existe.
+        // If is any user logged, Home never give access
+        // Using runLater because while initialize() the scene doesnt exist.
         if (!Session.isLoggedIn()) {
             Platform.runLater(this::navSignIn);
             return;
@@ -77,12 +76,7 @@ public class Home {
         loadChart();
     }
     
-    //----------- Navigation ------------
-    private void navSignIn(){
-        navigateTo(SIGN_IN_FXML);
-    }
-    
-    // ---------- Usuario ----------
+    // ---------- User format ----------
 
     /** Pinta nombre completo e iniciales en el menú de usuario. */
     private void showUser(User user) {
@@ -127,65 +121,30 @@ public class Home {
         }
     }
 
-    // ---------- Menú de usuario ----------
+    // ----------User menu ----------
 
     /** Abre Change password. ChangePassword obtiene el usuario de Session. */
     @FXML
     private void handleChangePassword(ActionEvent event) {
-        openChangePassword();
+        navChangePassword();
     }
 
     /** Cierra la sesión y vuelve a Sign In. */
     @FXML
     private void handleLogout(ActionEvent event) {
         Session.close();
-        navigateTo(SIGN_IN_FXML);
-    }
-
-    // ---------- Navegación ----------
-
-    /**
-     * Sustituye la escena actual por la del FXML indicado.
-     * El Stage se obtiene desde userMenu porque un MenuItem no es un Node.
-     */
-    private void navigateTo(String fxmlPath) {
-        URL resource = getClass().getResource(fxmlPath);
-        if (resource == null) {
-            showErrorAlert("Navigation error", "View not found: " + fxmlPath);
-            return;
-        }
-        try {
-            Parent root = FXMLLoader.load(resource);
-            Stage stage = (Stage) userMenu.getScene().getWindow();
-            stage.setScene(new Scene(root));
-        } catch (IOException e) {
-            LOGGER.log(Level.SEVERE, "Could not load view " + fxmlPath, e);
-            showErrorAlert("Error", "Could not load the view: " + fxmlPath);
-        }
+        navSignIn();
     }
     
-    private void openChangePassword() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(CHANGE_PASSWORD_FXML));
-            Parent root = loader.load();
-            ChangePassword controller = loader.getController();   // aquí sí es seguro: sabes qué FXML es
-            controller.setStage((Stage) userMenu.getScene().getWindow());
-            controller.initStage(root);
-        } catch (IOException e) {
-            LOGGER.log(Level.SEVERE, "Could not load Change Password", e);
-            showErrorAlert("Error", "Could not load the view: " + CHANGE_PASSWORD_FXML);
-        }
+   //----------- Navigation ------------
+    private void navSignIn(){
+        String view = "sign_in";
+        SceneManager.changeView(view);
     }
     
-    private void showErrorAlert(String title, String content) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(content);
-        if (userMenu.getScene() != null) {
-            alert.initOwner(userMenu.getScene().getWindow());
-        }
-        alert.showAndWait();
+    private void navChangePassword(){
+        String view = "change_password";
+        SceneManager.changeView(view);
     }
 
     // ---------- Acciones pendientes de implementar(Será SCHINCHAN)----------
