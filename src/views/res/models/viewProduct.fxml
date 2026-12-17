@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.Pane?>
+
+<Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.ProductViewController">
+   <children>
+      <TableView fx:id="tableView" prefHeight="400.0" prefWidth="600.0">
+        <columns>
+          <TableColumn fx:id="idColumn" prefWidth="50.0" text="id" />
+          <TableColumn fx:id="nameColumn" prefWidth="110.0" text="name" />
+          <TableColumn fx:id="descriptionColumn" prefWidth="160.0" text="description" />
+          <TableColumn fx:id="priceColumn" prefWidth="80.0" text="price" />
+          <TableColumn fx:id="categoryColumn" prefWidth="100.0" text="category" />
+          <TableColumn fx:id="disponibilityColumn" prefWidth="100.0" text="disponibility" />
+        </columns>
+      </TableView>
+   </children>
+</Pane>
