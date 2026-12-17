@@ -16,7 +16,7 @@ public class UserRESTClient {
 
     private final WebTarget webTarget;
     private final Client client;
-    private static final String BASE_URI = "http://localhost:8080/SignUI_Back/webresources";
+    private static final String BASE_URI = "http://localhost:8080/SignUI_BackEnd/webresources";
 
     public UserRESTClient() {
         client = ClientBuilder.newClient();
