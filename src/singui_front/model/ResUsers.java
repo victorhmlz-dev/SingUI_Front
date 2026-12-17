@@ -5,8 +5,6 @@
 package singui_front.model;
 
 import jakarta.json.bind.annotation.JsonbTransient;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlRootElement;
@@ -29,25 +27,15 @@ public class ResUsers implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private final SimpleObjectProperty<Integer> id;
-    @NotNull
-    @Size(min = 1, max = 255)
     private final SimpleStringProperty name;
-    @NotNull
-    @Size(min = 1, max = 255)
     private final SimpleStringProperty lastname;
     // @Pattern(regexp="[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", message="Invalid email")//if the field contains email address consider using this annotation to enforce field validation
-    @Size(max = 255)
     private final SimpleStringProperty email;
     // @Pattern(regexp="^\\(?(\\d{3})\\)?[- ]?(\\d{3})[- ]?(\\d{4})$", message="Invalid phone/fax format, should be as xxx-xxx-xxxx")//if the field contains phone or fax number consider using this annotation to enforce field validation
-    @Size(max = 50)
     private final SimpleStringProperty phone;
-    @NotNull
-    @Size(min = 1, max = 255)
     private final SimpleStringProperty login;
-    @Size(max = 100)
     private final SimpleStringProperty rol;
     private final SimpleObjectProperty<Integer> visits;
-    @Size(max = 50)
     private final SimpleStringProperty status;
     // @Max(value=?)  @Min(value=?)//if you know range of your decimal fields consider using these annotations to enforce field validation
     private final SimpleObjectProperty<BigDecimal> spent;

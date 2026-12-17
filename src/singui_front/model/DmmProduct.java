@@ -5,8 +5,6 @@
 package singui_front.model;
 
 import jakarta.json.bind.annotation.JsonbTransient;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlTransient;
 import java.io.Serializable;
@@ -26,18 +24,12 @@ public class DmmProduct implements Serializable {
     
     private Integer id;
     
-    @NotNull
-    @Size(min = 1, max = 255)
     
     private String name;
-    @Size(max = 65535)
     private String description;
     // @Max(value=?)  @Min(value=?)//if you know range of your decimal fields consider using these annotations to enforce field validation
-    @NotNull
     private BigDecimal price;
-    @Size(max = 100)
     private String category;
-    @NotNull
     private boolean disponibility;
     private List<DmmOrder> dmmOrderList;
 

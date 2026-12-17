@@ -15,7 +15,7 @@ public class SingUI_Front extends Application {
     public void start(Stage stage) throws Exception {
         primaryStage = stage;
 
-        changeView("menu");
+        changeView("viewTable");
 
         primaryStage.setTitle("Misenplace - Smart Restaurant");
         primaryStage.getIcons().add(

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.Pane?>
+
+
+<Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.TableViewController">
+   <children>
+      <TableView fx:id="tableView" prefHeight="400.0" prefWidth="600.0">
+        <columns>
+          <TableColumn fx:id="idColumn" prefWidth="60.57143843173981" text="id" />
+          <TableColumn fx:id="numberColumn" prefWidth="117.14285659790039" text="number" />
+            <TableColumn fx:id="capacityColumn" prefWidth="109.71426391601562" text="capacity" />
+            <TableColumn fx:id="locationColumn" prefWidth="118.28570556640625" text="location" />
+            <TableColumn fx:id="statusColumn" prefWidth="117.14285278320312" text="status" />
+            <TableColumn fx:id="orderIdColumn" minWidth="0.0" prefWidth="78.2857666015625" text="order_id" />
+        </columns>
+      </TableView>
+   </children>
+</Pane>

@@ -5,10 +5,13 @@
 package singui_front.model;
 
 
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import java.io.Serializable;
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
 
 /**
  *
@@ -16,92 +19,120 @@ import java.io.Serializable;
  */
 
 @XmlRootElement
-
+@XmlAccessorType(XmlAccessType.PROPERTY)
 public class DmmTable implements Serializable {
 
     private static final long serialVersionUID = 1L;
     
-    private Integer id;
+    private final SimpleObjectProperty<Integer> id;
   
-    @NotNull
 
-    private int number;
+
+    private final SimpleIntegerProperty number;
   
-    @NotNull
-    private int capacity;
-    @Size(max = 100)
-    private String location;
-    @NotNull
-    @Size(min = 1, max = 50)
-    private String status;
-    private DmmOrder orderId;
+    private final SimpleIntegerProperty capacity;
+    private final SimpleStringProperty location;
+    private final SimpleStringProperty status;
+    private final SimpleObjectProperty<DmmOrder> orderId;
 
     public DmmTable() {
+        this.id = new SimpleObjectProperty<>();
+        this.number = new SimpleIntegerProperty();
+        this.capacity = new SimpleIntegerProperty();
+        this.location = new SimpleStringProperty();
+        this.status = new SimpleStringProperty();
+        this.orderId = new SimpleObjectProperty<>();
     }
 
     public DmmTable(Integer id) {
-        this.id = id;
+        this();
+        this.id.set(id);
     }
 
     public DmmTable(Integer id, int number, int capacity, String status) {
-        this.id = id;
-        this.number = number;
-        this.capacity = capacity;
-        this.status = status;
+        this();
+        this.id.set(id);
+        this.number.set(number);
+        this.capacity.set(capacity);
+        this.status.set(status);
     }
 
     public Integer getId() {
-        return id;
+        return id.get();
     }
 
     public void setId(Integer id) {
-        this.id = id;
+        this.id.set(id);
+    }
+
+    public SimpleObjectProperty<Integer> idProperty() {
+        return id;
     }
 
     public int getNumber() {
-        return number;
+        return number.get();
     }
 
     public void setNumber(int number) {
-        this.number = number;
+        this.number.set(number);
+    }
+
+    public SimpleIntegerProperty numberProperty() {
+        return number;
     }
 
     public int getCapacity() {
-        return capacity;
+        return capacity.get();
     }
 
     public void setCapacity(int capacity) {
-        this.capacity = capacity;
+        this.capacity.set(capacity);
+    }
+
+    public SimpleIntegerProperty capacityProperty() {
+        return capacity;
     }
 
     public String getLocation() {
-        return location;
+        return location.get();
     }
 
     public void setLocation(String location) {
-        this.location = location;
+        this.location.set(location);
+    }
+
+    public SimpleStringProperty locationProperty() {
+        return location;
     }
 
     public String getStatus() {
-        return status;
+        return status.get();
     }
 
     public void setStatus(String status) {
-        this.status = status;
+        this.status.set(status);
+    }
+
+    public SimpleStringProperty statusProperty() {
+        return status;
     }
 
     public DmmOrder getOrderId() {
-        return orderId;
+        return orderId.get();
     }
 
     public void setOrderId(DmmOrder orderId) {
-        this.orderId = orderId;
+        this.orderId.set(orderId);
+    }
+
+    public SimpleObjectProperty<DmmOrder> orderIdProperty() {
+        return orderId;
     }
 
     @Override
     public int hashCode() {
         int hash = 0;
-        hash += (id != null ? id.hashCode() : 0);
+        hash += (getId() != null ? getId().hashCode() : 0);
         return hash;
     }
 
@@ -112,7 +143,9 @@ public class DmmTable implements Serializable {
             return false;
         }
         DmmTable other = (DmmTable) object;
-        if ((this.id == null && other.id != null) || (this.id != null && !this.id.equals(other.id))) {
+        Integer thisId = this.getId();
+        Integer otherId = other.getId();
+        if ((thisId == null && otherId != null) || (thisId != null && !thisId.equals(otherId))) {
             return false;
         }
         return true;
@@ -120,7 +153,7 @@ public class DmmTable implements Serializable {
 
     @Override
     public String toString() {
-        return "Entities.DmmTable[ id=" + id + " ]";
+        return "Entities.DmmTable[ id=" + getId() + " ]";
     }
     
 }
