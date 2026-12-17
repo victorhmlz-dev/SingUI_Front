@@ -46,6 +46,14 @@
                           toggleGroup="$navGroup" maxWidth="Infinity" onAction="#handleNavigation">
                 <graphic><Region styleClass="icon, nav-icon, icon-cloche"/></graphic>
             </ToggleButton>
+            <ToggleButton fx:id="navProducts" styleClass="nav-item" text="Productos"
+                          toggleGroup="$navGroup" maxWidth="Infinity" onAction="#handleNavigation">
+                <graphic><Region styleClass="icon, nav-icon, icon-product"/></graphic>
+            </ToggleButton>
+            <ToggleButton fx:id="navUsers" styleClass="nav-item" text="Usuarios"
+                          toggleGroup="$navGroup" maxWidth="Infinity" onAction="#handleNavigation">
+                <graphic><Region styleClass="icon, nav-icon, icon-users"/></graphic>
+            </ToggleButton>
             <ToggleButton fx:id="navReports" styleClass="nav-item" text="Reportes"
                           toggleGroup="$navGroup" maxWidth="Infinity" onAction="#handleNavigation">
                 <graphic><Region styleClass="icon, nav-icon, icon-chart"/></graphic>

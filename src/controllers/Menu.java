@@ -19,13 +19,15 @@ import singui_front.util.ComingSoonPopup;
 public class Menu {
 
     /** Opciones del menú. */
-    public enum Option { HOME, RESTAURANTS, RESERVATIONS, ORDERS, REPORTS, SETTINGS }
+    public enum Option { HOME, RESTAURANTS, RESERVATIONS, ORDERS, PRODUCTS, USERS, REPORTS, SETTINGS }
 
     @FXML private ToggleGroup navGroup;
     @FXML private ToggleButton navHome;
     @FXML private ToggleButton navRestaurants;
     @FXML private ToggleButton navReservations;
     @FXML private ToggleButton navOrders;
+    @FXML private ToggleButton navProducts;
+    @FXML private ToggleButton navUsers;
     @FXML private ToggleButton navReports;
     @FXML private ToggleButton navSettings;
 
@@ -38,6 +40,8 @@ public class Menu {
                 Option.RESTAURANTS, navRestaurants,
                 Option.RESERVATIONS, navReservations,
                 Option.ORDERS, navOrders,
+                Option.PRODUCTS, navProducts,
+                Option.USERS, navUsers,
                 Option.REPORTS, navReports,
                 Option.SETTINGS, navSettings);
 
