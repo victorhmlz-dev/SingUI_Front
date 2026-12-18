@@ -6,9 +6,11 @@ import jakarta.ws.rs.core.GenericType;
 import java.io.IOException;
 import java.net.URL;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.regex.Pattern;
 import javafx.application.Platform;
-import javafx.concurrent.Task;
+import javafx.beans.value.ObservableValue;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -27,25 +29,27 @@ import singui_front.model.User;
 import singui_front.session.Session;
 
 /**
- * @author javi
- * 
  * Controlador de la ventana de inicio de sesión (sign_in.fxml).
  *
  * Flujo:
  *   1. Valida email y contraseña en el cliente (SI-05, SI-06, SI-07).
- *   2. Pide el usuario al backend por email, en segundo plano (SI-04).
+ *   2. Pide el usuario al backend por email (SI-04).
  *   3. Si existe y la contraseña coincide, lo guarda en {@link Session}
- *      y navega a Home.
+ *      y navega a Main.
  *
+ * @author javi
+ * @version 1.0
  */
 public class SignIn {
+
+    private static final Logger LOGGER = Logger.getLogger("controllers.SignIn");
 
     /** Formato de email: usuario@dominio.ext (extensión de al menos 2 letras). */
     private static final Pattern EMAIL_PATTERN =
             Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[A-Za-z]{2,}$");
 
-    private static final String HOME_FXML    = "/views/res/models/home.fxml";
-    private static final String SIGN_UP_FXML = "/views/res/models/sign_up.fxml";
+    private static final String MAIN_FXML    = "/views/res/layout/main.fxml";
+    private static final String SIGN_UP_FXML = "/views/res/layout/sign_up.fxml";
 
     // ---------- Nodos del FXML ----------
 
@@ -64,57 +68,69 @@ public class SignIn {
 
     // ---------- Inicialización ----------
 
+    /**
+     * Asocia los manejadores de eventos y deja la ventana en su estado inicial.
+     */
     @FXML
     public void initialize() {
+        LOGGER.info("Initializing sign in.");
         clearError();
 
-        // Mostrar/ocultar contraseña: mismo modelo que SignUp y ChangePassword.
-        linkPasswordToggle(passwordField, passwordVisibleField, passwordToggle);
+        // Mostrar/ocultar contraseña. Los dos campos comparten el mismo texto.
+        passwordVisibleField.textProperty().bindBidirectional(passwordField.textProperty());
+        showPassword(false);
+        passwordToggle.setOnAction(this::handlePasswordToggle);
 
         // Al escribir, se oculta el error y se quitan los bordes rojos (SI-03).
-        // Basta con escuchar passwordField: comparte el texto con passwordVisibleField.
-        emailField.textProperty().addListener((obs, oldValue, newValue) -> clearError());
-        passwordField.textProperty().addListener((obs, oldValue, newValue) -> clearError());
+        emailField.textProperty().addListener(this::handleTextChanged);
+        passwordField.textProperty().addListener(this::handleTextChanged);
 
         // Foco inicial en el email (SI-02). runLater: la escena aún no está montada.
-        Platform.runLater(() -> emailField.requestFocus());
+        Platform.runLater(this::focusEmail);
+    }
+
+    // ---------- Manejadores de eventos ----------
+
+    /**
+     * Al cambiar el texto de cualquier campo se oculta el mensaje de error.
+     *
+     * @param observable propiedad text del campo
+     * @param oldValue texto anterior
+     * @param newValue texto nuevo
+     */
+    private void handleTextChanged(ObservableValue observable, Object oldValue, Object newValue) {
+        clearError();
     }
 
     /**
-     * Sincroniza PasswordField y TextField y alterna cuál se ve según el ToggleButton.
-     * Idéntico al de SignUp para que las tres ventanas se comporten igual.
+     * Botón del ojo: muestra u oculta la contraseña.
+     *
+     * @param event evento del ToggleButton
      */
-    private void linkPasswordToggle(PasswordField hidden, TextField visible, ToggleButton toggle) {
-        // Ambos campos comparten el mismo texto.
-        visible.textProperty().bindBidirectional(hidden.textProperty());
-
-        // Solo uno visible a la vez; managed sigue a visible para que no ocupe hueco.
-        visible.visibleProperty().bind(toggle.selectedProperty());
-        visible.managedProperty().bind(visible.visibleProperty());
-
-        hidden.visibleProperty().bind(toggle.selectedProperty().not());
-        hidden.managedProperty().bind(hidden.visibleProperty());
-
-        // Al alternar, el foco y el cursor pasan al campo que queda visible.
-        toggle.selectedProperty().addListener((obs, wasShown, isShown) -> {
-            TextField active = isShown ? visible : hidden;
-            active.requestFocus();
-            active.positionCaret(active.getText().length());
-        });
+    private void handlePasswordToggle(ActionEvent event) {
+        showPassword(passwordToggle.isSelected());
+        focusPassword();
+        if (passwordToggle.isSelected()) {
+            passwordVisibleField.positionCaret(passwordVisibleField.getText().length());
+        } else {
+            passwordField.positionCaret(passwordField.getText().length());
+        }
     }
-
-    // ---------- Acciones ----------
 
     /**
      * Valida los campos y autentica contra el backend REST.
+     *
+     * @param event evento del botón Sign In
      */
     @FXML
     public void handleSignIn(ActionEvent event) {
         clearError();
 
-        final String email = emailField.getText() == null
-                ? "" : emailField.getText().trim().toLowerCase();
-        final String password = passwordField.getText();
+        String email = "";
+        if (emailField.getText() != null) {
+            email = emailField.getText().trim().toLowerCase();
+        }
+        String password = passwordField.getText();
 
         // 1. Email vacío (SI-05)
         if (email.isEmpty()) {
@@ -137,61 +153,37 @@ public class SignIn {
             return;
         }
 
-        // 4. Autenticación en segundo plano para no congelar la ventana (SI-04).
-        //    Devuelve el User si las credenciales son correctas, o null si no.
-        Task<User> task = new Task<>() {
-            @Override
-            protected User call() {
-                UserRESTClient client = new UserRESTClient();
-                try {
-                    // El endpoint email/{email} devuelve una lista (<users>).
-                    List<User> users = client.findByEmail_XML(
-                            new GenericType<List<User>>() { }, email);
+        // 4. Autenticación contra el backend (SI-04).
+        UserRESTClient client = new UserRESTClient();
+        try {
+            // El endpoint email/{email} devuelve una lista (<users>).
+            List<User> users = client.findByEmail_XML(new GenericType<List<User>>() {}, email);
 
-                    if (users == null || users.isEmpty()) {
-                        return null;                       // el email no existe
-                    }
-                    User user = users.get(0);
-                    return password.equals(user.getPassword()) ? user : null;
-
-                } catch (NotFoundException e) {
-                    return null;                           // 404: tratado como credenciales incorrectas
-                } finally {
-                    client.close();                        // liberar la conexión siempre
-                }
-            }
-        };
-
-        // El botón queda desactivado mientras dura la petición (SI-04).
-        signInButton.disableProperty().bind(task.runningProperty());
-
-        task.setOnSucceeded(e -> {
-            User user = task.getValue();
-            if (user != null) {
-                Session.start(user);                       // a partir de aquí, toda la app lo conoce
+            if (users != null && !users.isEmpty() && password.equals(users.get(0).getPassword())) {
+                Session.start(users.get(0));   // a partir de aquí, toda la app lo conoce
+                LOGGER.info("Sign in OK: " + email);
                 navigateToHome();
             } else {
-                passwordField.clear();
-                showError("Incorrect email or password.");
-                focusPassword();
+                showWrongCredentials();
             }
-        });
-
-        // Error de red o del servidor (SI-10).
-        task.setOnFailed(e -> {
+        } catch (NotFoundException e) {
+            // 404: el email no existe, se trata como credenciales incorrectas.
+            showWrongCredentials();
+        } catch (Exception e) {
+            // Error de red o del servidor (SI-10).
+            LOGGER.log(Level.SEVERE, "Error signing in", e);
             passwordField.clear();
-            if (task.getException() != null) {
-                task.getException().printStackTrace();
-            }
             showError("An unexpected error occurred. Please try again later.");
-        });
-
-        Thread thread = new Thread(task, "rest-auth-thread");
-        thread.setDaemon(true);                            // no impide cerrar la aplicación
-        thread.start();
+        } finally {
+            client.close();   // liberar la conexión siempre
+        }
     }
 
-    /** Diálogo informativo de recuperación de contraseña (SI-15). */
+    /**
+     * Diálogo informativo de recuperación de contraseña (SI-15).
+     *
+     * @param event evento del enlace
+     */
     @FXML
     public void handleForgotPassword(ActionEvent event) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
@@ -202,7 +194,11 @@ public class SignIn {
         alert.showAndWait();
     }
 
-    /** Navega a la pantalla de registro (SI-16). */
+    /**
+     * Navega a la pantalla de registro (SI-16).
+     *
+     * @param event evento del enlace
+     */
     @FXML
     public void handleSignUp(ActionEvent event) {
         navigateTo(SIGN_UP_FXML);
@@ -210,15 +206,16 @@ public class SignIn {
 
     // ---------- Navegación ----------
 
-    /**
-     * Abre Home. El usuario ya está en Session; setUserData se mantiene
-     * temporalmente hasta que Home lea los datos de Session directamente.
-     */
-        /** Abre Home. Los datos del usuario ya están en Session. */
+    /** Abre Main. Los datos del usuario ya están en Session. */
     private void navigateToHome() {
-        navigateTo(HOME_FXML);
+        navigateTo(MAIN_FXML);
     }
 
+    /**
+     * Carga un FXML y lo pone como escena de la ventana actual.
+     *
+     * @param fxmlPath ruta del FXML
+     */
     private void navigateTo(String fxmlPath) {
         try {
             URL resource = getClass().getResource(fxmlPath);
@@ -230,24 +227,56 @@ public class SignIn {
             Stage stage = (Stage) signInButton.getScene().getWindow();
             stage.setScene(new Scene(root));
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Error loading " + fxmlPath, e);
             showError("Error loading screen: " + fxmlPath);
         }
     }
 
     // ---------- Utilidades de interfaz ----------
 
-    /** Error de validación: borra la contraseña, muestra el mensaje y marca el campo en rojo. */
+    /** Email o contraseña incorrectos: borra la contraseña y lo indica. */
+    private void showWrongCredentials() {
+        LOGGER.warning("Incorrect email or password.");
+        passwordField.clear();
+        showError("Incorrect email or password.");
+        focusPassword();
+    }
+
+    /**
+     * Muestra uno de los dos campos de contraseña y oculta el otro.
+     *
+     * @param show true para ver la contraseña en claro
+     */
+    private void showPassword(boolean show) {
+        passwordVisibleField.setVisible(show);
+        passwordVisibleField.setManaged(show);
+        passwordField.setVisible(!show);
+        passwordField.setManaged(!show);
+    }
+
+    /**
+     * Error de validación: borra la contraseña, muestra el mensaje y marca el campo en rojo.
+     *
+     * @param container recuadro del campo que falla
+     * @param message texto del error
+     */
     private void failOn(HBox container, String message) {
         passwordField.clear();
         showError(message);
         highlight(container);
     }
 
+    private void focusEmail() {
+        emailField.requestFocus();
+    }
+
     /** Da el foco al campo de contraseña que esté visible en ese momento. */
     private void focusPassword() {
-        TextField active = passwordToggle.isSelected() ? passwordVisibleField : passwordField;
-        active.requestFocus();
+        if (passwordToggle.isSelected()) {
+            passwordVisibleField.requestFocus();
+        } else {
+            passwordField.requestFocus();
+        }
     }
 
     private void showError(String message) {
@@ -269,13 +298,15 @@ public class SignIn {
             container.getStyleClass().add("error");
         }
     }
-    
-     /**
+
+    /**
      * Usado por SignUp tras un registro correcto: deja el email escrito
      * y pone el foco en la contraseña.
+     *
+     * @param email email recién registrado
      */
     public void prefillEmail(String email) {
         emailField.setText(email);
-        Platform.runLater(() -> focusPassword()); 
+        Platform.runLater(this::focusPassword);
     }
 }

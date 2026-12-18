@@ -1,0 +1,194 @@
+/* =====================================================================
+   users.css  -  Gestión de usuarios (users.fxml)
+   ===================================================================== */
+
+/* ---------- Paleta: cambia aquí y se aplica a toda la vista ---------- */
+.users-root {
+    -primary:      #6c5ce7;
+    -primary-dark: #5b45d6;
+    -primary-soft: #f1eeff;
+    -text:         #2d2a5a;
+    -text-muted:   #6c6a85;
+    -border:       #ebe9f7;
+    -row-alt:      #fafaff;
+    -danger:       #e5484d;
+    -danger-soft:  #fdeced;
+}
+
+/* ---------- Iconos de los botones ----------
+   (.icon se define aquí también para que el model no dependa de otra hoja) */
+.users-root .icon {
+    -fx-scale-shape: true;
+    -fx-background-color: white;
+}
+
+.icon-add    { -fx-shape: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"; }
+.icon-delete  { -fx-shape: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"; }
+.icon-refresh { -fx-shape: "M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"; }
+
+.btn-action .icon {
+    -fx-min-width: 14;  -fx-pref-width: 14;  -fx-max-width: 14;
+    -fx-min-height: 14; -fx-pref-height: 14; -fx-max-height: 14;
+}
+
+/* ---------- Tarjeta principal ---------- */
+.users-card {
+    -fx-background-color: white;
+    -fx-background-radius: 20;
+    -fx-padding: 24 28 24 28;
+    -fx-spacing: 18;
+    -fx-effect: dropshadow(gaussian, rgba(90, 70, 200, 0.08), 20, 0, 0, 4);
+}
+
+.users-header {
+    -fx-alignment: center-left;
+    -fx-spacing: 12;
+}
+
+.users-title {
+    -fx-text-fill: -text;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.users-subtitle {
+    -fx-text-fill: -text-muted;
+    -fx-font-size: 15px;
+}
+
+.users-count {
+    -fx-text-fill: -primary-dark;
+    -fx-background-color: -primary-soft;
+    -fx-background-radius: 12;
+    -fx-padding: 3 10 3 10;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+/* ---------- Botones ---------- */
+.btn-action {
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 9 18 9 18;
+    -fx-graphic-text-gap: 8;
+    -fx-cursor: hand;
+}
+
+.btn-add                 { -fx-background-color: -primary; -fx-text-fill: white; }
+.btn-add:hover           { -fx-background-color: -primary-dark; }
+.btn-add .icon           { -fx-background-color: white; }
+
+.btn-delete              { -fx-background-color: -danger-soft; -fx-text-fill: -danger; }
+.btn-delete .icon        { -fx-background-color: -danger; }
+.btn-delete:hover        { -fx-background-color: -danger; -fx-text-fill: white; }
+.btn-delete:hover .icon  { -fx-background-color: white; }
+.btn-delete:disabled     { -fx-opacity: 0.45; }
+
+.btn-ghost               { -fx-background-color: transparent; -fx-border-color: -border; -fx-text-fill: -text; }
+.btn-ghost .icon         { -fx-background-color: -text; }
+.btn-ghost:hover         { -fx-background-color: -primary-soft; }
+
+/* ---------- Tabla ---------- */
+.users-table {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-border-color: -border;
+    -fx-border-radius: 14;
+    -fx-padding: 0;
+    -fx-table-cell-border-color: transparent;
+}
+
+.users-table .column-header-background {
+    -fx-background-color: -primary-soft;
+    -fx-background-radius: 14 14 0 0;
+}
+
+.users-table .column-header,
+.users-table .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-size: 44;
+}
+
+.users-table .column-header .label {
+    -fx-text-fill: -primary-dark;
+    -fx-font-weight: bold;
+    -fx-alignment: center-left;
+    -fx-padding: 0 0 0 12;
+}
+
+.users-table .table-row-cell {
+    -fx-background-color: white;
+    -fx-cell-size: 44;
+    -fx-border-color: transparent transparent -border transparent;
+}
+
+.users-table .table-row-cell:odd      { -fx-background-color: -row-alt; }
+.users-table .table-row-cell:hover    { -fx-background-color: -primary-soft; }
+.users-table .table-row-cell:selected { -fx-background-color: -primary; }
+
+.users-table .table-cell {
+    -fx-text-fill: -text;
+    -fx-padding: 0 12 0 12;
+    -fx-alignment: center-left;
+}
+
+/* Columnas editables: color distinto para que se note que se pueden tocar */
+.users-table .editable-col.table-cell { -fx-text-fill: -primary-dark; }
+
+.users-table .table-row-cell:selected .table-cell { -fx-text-fill: white; }
+
+/* Celda en modo edición */
+.users-table .text-field-table-cell .text-field {
+    -fx-background-color: white;
+    -fx-border-color: -primary;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: -text;
+    -fx-padding: 4 8 4 8;
+}
+
+.users-table .placeholder .label { -fx-text-fill: -text-muted; }
+
+/* ---------- Diálogo "Añadir usuario" ---------- */
+.users-dialog {
+    -fx-background-color: white;
+    -fx-font-family: "Segoe UI", "Roboto", sans-serif;
+}
+
+.users-dialog .header-panel {
+    -fx-background-color: -primary-soft;
+}
+
+.users-dialog .header-panel .label {
+    -fx-text-fill: -primary-dark;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.users-dialog .label { -fx-text-fill: -text; }
+
+.users-dialog .text-field {
+    -fx-background-color: white;
+    -fx-border-color: -border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 6 10 6 10;
+}
+
+.users-dialog .text-field:focused { -fx-border-color: -primary; }
+
+.users-dialog .button {
+    -fx-background-radius: 20;
+    -fx-padding: 7 18 7 18;
+    -fx-cursor: hand;
+}
+
+.users-dialog .button:default {
+    -fx-background-color: -primary;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}

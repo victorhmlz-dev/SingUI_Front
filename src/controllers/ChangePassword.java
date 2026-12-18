@@ -3,55 +3,40 @@ package controllers;
 import SignUI_Front.client.UserRESTClient;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
-import java.io.IOException;
-import java.net.URL;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javafx.application.Platform;
 import javafx.beans.value.ObservableValue;
-import javafx.concurrent.Task;
-import javafx.concurrent.WorkerStateEvent;
-import javafx.event.Event;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
-import javafx.stage.Stage;
 import singui_front.model.User;
 import singui_front.session.Session;
 import singui_front.util.PasswordPolicy;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 /**
- * @author Victor
- * 
  * Controlador de la ventana de cambio de contraseña (change_password.fxml).
  *
  * Flujo:
  *   1. Obtiene el usuario de {@link Session}.
  *   2. Valida: campos obligatorios, contraseña actual correcta, política común
  *      ({@link PasswordPolicy}), nueva distinta de la actual y confirmación.
- *   3. Envía el usuario con la nueva contraseña al backend (PUT entities.user/{id}),
- *      en segundo plano.
+ *   3. Envía el usuario con la nueva contraseña al backend (PUT entities.user/{id}).
  *   4. Solo si el servidor confirma, actualiza la contraseña en Session.
+ *
+ * @author Victor
+ * @version 1.0
  */
 public class ChangePassword {
-    
-    private static final Logger LOGGER = Logger.getLogger(ChangePassword.class.getName());
+
+    private static final Logger LOGGER = Logger.getLogger("controllers.ChangePassword");
     private static final String ERROR_STYLE   = "auth-error";
     private static final String SUCCESS_STYLE = "auth-success";
-    
-    /**
-     * LOGGER.severe()
-     * LOGGER.warning()
-     * LOGGER.info()
-     */
 
     // ---------- FXML nodes ----------
 
@@ -69,84 +54,86 @@ public class ChangePassword {
     @FXML private Label messageLabel;
     @FXML private Button updatePasswordButton;
     @FXML private Button backButton;
-    
+
     // ---------- Initializing ----------
-    
+
+    /**
+     * Comprueba la sesión, asocia los manejadores y deja el formulario vacío.
+     */
     @FXML
     public void initialize() {
+        LOGGER.info("Initializing change password.");
         // Sin sesión no se puede cambiar la contraseña: volver a Sign In.
         if (!Session.isLoggedIn()) {
             Platform.runLater(this::navSignIn);
             return;
         }
 
-        // Mostrar/ocultar contraseña: mismo modelo que SignIn y SignUp.
-        linkPasswordToggle(currentPasswordField, currentPasswordVisibleField, currentPasswordToggle);
-        linkPasswordToggle(newPasswordField, newPasswordVisibleField, newPasswordToggle);
+        // Mostrar/ocultar contraseña. Cada pareja de campos comparte el mismo texto.
+        currentPasswordVisibleField.textProperty().bindBidirectional(currentPasswordField.textProperty());
+        newPasswordVisibleField.textProperty().bindBidirectional(newPasswordField.textProperty());
+        showPassword(currentPasswordField, currentPasswordVisibleField, false);
+        showPassword(newPasswordField, newPasswordVisibleField, false);
+        currentPasswordToggle.setOnAction(this::handleCurrentPasswordToggle);
+        newPasswordToggle.setOnAction(this::handleNewPasswordToggle);
 
         // Fortaleza en vivo de la nueva contraseña.
-        newPasswordField.textProperty().addListener(this::passwordStrg);
+        newPasswordField.textProperty().addListener(this::updatePasswordStrength);
 
         // Al escribir en cualquier campo, se oculta el mensaje.
         currentPasswordField.textProperty().addListener(this::hiddingMessage);
         newPasswordField.textProperty().addListener(this::hiddingMessage);
         confirmPasswordField.textProperty().addListener(this::hiddingMessage);
 
-        // La etiqueta de fortaleza solo ocupa espacio cuando tiene texto.
-        strengthLabel.managedProperty().bind(strengthLabel.textProperty().isNotEmpty());
-        strengthLabel.visibleProperty().bind(strengthLabel.textProperty().isNotEmpty());
-
         clearMessage();
-        strengthLabel.setText("");
+        setStrength("");
         Platform.runLater(this::focusing);
     }
-    
-    /***
-     * 
-     */
-    
+
     // ---------- Listeners ----------
-    // addListener() espera un objeto que implemente la interface ChangeListener<T> 
+    // addListener() espera un objeto que implemente la interface ChangeListener<T>
     // por eso los parametros. Es decir, el metodo debe tener esa firma (de contrato)
-    
-    private void passwordStrg(ObservableValue<? extends String>obs,
-                              String oldValue,
-                              String newValue){
-        updatePasswordStrength();
-    }
-    
-    private void hiddingMessage(ObservableValue<? extends String>obs,
+
+    /**
+     * Oculta el mensaje al escribir en cualquier campo.
+     *
+     * @param obs propiedad text del campo
+     * @param oldValue texto anterior
+     * @param newValue texto nuevo
+     */
+    private void hiddingMessage(ObservableValue<? extends String> obs,
                                 String oldValue,
-                                String newValue){
+                                String newValue) {
         clearMessage();
     }
-    
-    private void focusing(){
+
+    private void focusing() {
         currentPasswordField.requestFocus();
     }
-    
-    //--------------------------------
-    
 
-    /** Sincroniza PasswordField y TextField y alterna cuál se ve según el ToggleButton. */
-    private void linkPasswordToggle(PasswordField hidden, TextField visible, ToggleButton toggle) {
-        visible.textProperty().bindBidirectional(hidden.textProperty());
+    /**
+     * Botón del ojo de la contraseña actual.
+     *
+     * @param event evento del ToggleButton
+     */
+    private void handleCurrentPasswordToggle(ActionEvent event) {
+        showPassword(currentPasswordField, currentPasswordVisibleField, currentPasswordToggle.isSelected());
+        focus(currentPasswordField, currentPasswordVisibleField, currentPasswordToggle);
+    }
 
-        visible.visibleProperty().bind(toggle.selectedProperty());
-        visible.managedProperty().bind(visible.visibleProperty());
-
-        hidden.visibleProperty().bind(toggle.selectedProperty().not());
-        hidden.managedProperty().bind(hidden.visibleProperty());
-
-        toggle.selectedProperty().addListener((obs, wasShown, isShown) -> {
-            TextField active = isShown ? visible : hidden;
-            active.requestFocus();
-            active.positionCaret(active.getText().length());
-        });
+    /**
+     * Botón del ojo de la nueva contraseña.
+     *
+     * @param event evento del ToggleButton
+     */
+    private void handleNewPasswordToggle(ActionEvent event) {
+        showPassword(newPasswordField, newPasswordVisibleField, newPasswordToggle.isSelected());
+        focus(newPasswordField, newPasswordVisibleField, newPasswordToggle);
     }
 
     // ---------- Acciones ----------
 
+    /** Valida el formulario y guarda la nueva contraseña. */
     @FXML
     private void handleChangePassword() {
         clearMessage();
@@ -165,8 +152,9 @@ public class ChangePassword {
         // 2. La contraseña actual tiene que ser la del usuario en sesión.
         //    No se aplica la política: las contraseñas antiguas pueden no cumplirla.
         if (!current.equals(user.getPassword())) {
-            showError("The current password is incorrect.");
+            // Primero se vacía el campo: al cambiar su texto, el listener oculta el mensaje.
             currentPasswordField.clear();
+            showError("The current password is incorrect.");
             focus(currentPasswordField, currentPasswordVisibleField, currentPasswordToggle);
             return;
         }
@@ -195,7 +183,7 @@ public class ChangePassword {
 
         saveNewPassword(user, newPwd);
     }
-    
+
     // ---------- Navigation ----------
 
     /** Limpia el formulario. */
@@ -205,16 +193,16 @@ public class ChangePassword {
         clearMessage();
     }
 
-    /** Vuelve a Home. Home lee el usuario de Session. */
+    /** Vuelve a Main. Main lee el usuario de Session. */
     @FXML
     private void handleBack() {
-        String view = "home";
-        SceneManager.changeView(view);
+        String view = "main";
+        SceneManager.changeLayout(view);
     }
-    
-    private void navSignIn(){
+
+    private void navSignIn() {
         String view = "sign_in";
-        SceneManager.changeView(view);
+        SceneManager.changeLayout(view);
     }
 
     // ---------- Guardado en el backend ----------
@@ -223,59 +211,42 @@ public class ChangePassword {
      * Envía el usuario con la nueva contraseña al servidor (PUT entities.user/{id}).
      * Se manda una copia: el usuario de Session solo se modifica si el servidor confirma,
      * para que nunca quede una contraseña que no está en la base de datos.
+     *
+     * @param user usuario en sesión
+     * @param newPwd nueva contraseña ya validada
      */
     private void saveNewPassword(User user, String newPwd) {
         User updated = copyOf(user);
         updated.setPassword(newPwd);
 
-        Task<Void> task = new Task<>() {
-            @Override
-            protected Void call() {
-                UserRESTClient client = new UserRESTClient();
-                try {
-                    client.edit_XML(updated, String.valueOf(updated.getId()));
-                    return null;
-                } finally {
-                    client.close();
-                }
-            }
-        };
-
-        // Botón desactivado mientras dura la petición.
-        updatePasswordButton.disableProperty().bind(task.runningProperty());
-
-        task.setOnSucceeded(this::successfull);
-
-        task.setOnFailed(this::failed);
-
-        Thread thread = new Thread(task, "change-password-request");
-        thread.setDaemon(true);
-        thread.start();
-    }
-    
-    //----------- Events Utils --------------
-    private void successfull(Event e){
-        Session.getCurrentUser().setPassword(newPasswordField.getText());
-        resetForm();
-        showSuccess("Your password has been updated.");
-    }
-    
-    private void failed(WorkerStateEvent e){
-        Throwable ex = e.getSource().getException();
-        if (ex instanceof ProcessingException) {
-            LOGGER.severe("Could not connect to the server.");
+        UserRESTClient client = new UserRESTClient();
+        try {
+            client.edit_XML(updated, String.valueOf(updated.getId()));
+            user.setPassword(newPwd);
+            LOGGER.info("Password updated for user " + user.getId());
+            resetForm();
+            showSuccess("Your password has been updated.");
+        } catch (ProcessingException e) {
+            LOGGER.log(Level.SEVERE, "Could not connect to the server.", e);
             showError("Could not connect to the server.");
-        } else if (ex instanceof WebApplicationException) {
-            LOGGER.severe("The server rejected the change.");
-            int status = ((WebApplicationException) ex).getResponse().getStatus();
+        } catch (WebApplicationException e) {
+            LOGGER.log(Level.SEVERE, "The server rejected the change.", e);
+            int status = e.getResponse().getStatus();
             showError("The server rejected the change (HTTP " + status + ").");
-        } else {
-            LOGGER.severe("An unexpected error occurred. Please try again later.");
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "An unexpected error occurred.", e);
             showError("An unexpected error occurred. Please try again later.");
+        } finally {
+            client.close();
         }
     }
 
-    /** Copia de todos los campos del usuario (el PUT sustituye el registro completo). */
+    /**
+     * Copia de todos los campos del usuario (el PUT sustituye el registro completo).
+     *
+     * @param source usuario original
+     * @return copia del usuario
+     */
     private User copyOf(User source) {
         User copy = new User(source.getId());
         copy.setFirstName(source.getFirstName());
@@ -292,45 +263,98 @@ public class ChangePassword {
 
     // ---------- Indicador de fortaleza ----------
 
-    /** Muestra qué falta o, si la nueva contraseña es válida, su fortaleza. */
-    private void updatePasswordStrength() {
+    /**
+     * Muestra qué falta o, si la nueva contraseña es válida, su fortaleza.
+     *
+     * @param obs propiedad text de la nueva contraseña
+     * @param oldValue texto anterior
+     * @param newValue texto nuevo
+     */
+    private void updatePasswordStrength(ObservableValue<? extends String> obs,
+                                        String oldValue,
+                                        String newValue) {
         String pwd = newPasswordField.getText();
         if (pwd == null || pwd.isEmpty()) {
-            strengthLabel.setText("");
+            setStrength("");
             return;
         }
         List<String> errors = PasswordPolicy.validate(pwd, Session.getCurrentUserEmail());
-        strengthLabel.setText(errors.isEmpty()
-                ? "Strength: " + PasswordPolicy.strength(pwd).label()
-                : String.join(" ", errors));
-    } 
+        if (errors.isEmpty()) {
+            setStrength("Strength: " + PasswordPolicy.strength(pwd).label());
+        } else {
+            setStrength(String.join(" ", errors));
+        }
+    }
+
+    /**
+     * Pone el texto de fortaleza. La etiqueta solo ocupa espacio si tiene texto.
+     *
+     * @param text texto a mostrar ("" para ocultarla)
+     */
+    private void setStrength(String text) {
+        strengthLabel.setText(text);
+        strengthLabel.setVisible(!text.isEmpty());
+        strengthLabel.setManaged(!text.isEmpty());
+    }
 
     // ---------- Utilidades de interfaz ----------
+
+    /**
+     * Muestra uno de los dos campos de una contraseña y oculta el otro.
+     *
+     * @param hidden campo con la contraseña oculta
+     * @param visible campo con la contraseña en claro
+     * @param show true para ver la contraseña en claro
+     */
+    private void showPassword(PasswordField hidden, TextField visible, boolean show) {
+        visible.setVisible(show);
+        visible.setManaged(show);
+        hidden.setVisible(!show);
+        hidden.setManaged(!show);
+    }
 
     /** Vacía los campos y vuelve a ocultar las contraseñas. */
     private void resetForm() {
         currentPasswordToggle.setSelected(false);
         newPasswordToggle.setSelected(false);
+        showPassword(currentPasswordField, currentPasswordVisibleField, false);
+        showPassword(newPasswordField, newPasswordVisibleField, false);
         currentPasswordField.clear();
         newPasswordField.clear();
         confirmPasswordField.clear();
-        strengthLabel.setText("");
+        setStrength("");
     }
 
-    /** Da el foco al campo de contraseña que esté visible. */
+    /**
+     * Da el foco al campo de contraseña que esté visible.
+     *
+     * @param hidden campo con la contraseña oculta
+     * @param visible campo con la contraseña en claro
+     * @param toggle botón del ojo de ese campo
+     */
     private void focus(PasswordField hidden, TextField visible, ToggleButton toggle) {
-        (toggle.isSelected() ? visible : hidden).requestFocus();
+        if (toggle.isSelected()) {
+            visible.requestFocus();
+        } else {
+            hidden.requestFocus();
+        }
     }
 
     private boolean isBlank(String s) {
         return s == null || s.trim().isEmpty();
     }
 
-    private void showError(String message)   { showMessage(message, ERROR_STYLE); }
+    private void showError(String message) {
+        showMessage(message, ERROR_STYLE);
+    }
 
-    private void showSuccess(String message) { showMessage(message, SUCCESS_STYLE); }
+    private void showSuccess(String message) {
+        showMessage(message, SUCCESS_STYLE);
+    }
 
     private void showMessage(String message, String styleClass) {
+        // Quitar el estilo anterior para que no se mezclen error y éxito.
+        messageLabel.getStyleClass().removeAll(ERROR_STYLE, SUCCESS_STYLE);
         messageLabel.getStyleClass().add(styleClass);
         messageLabel.setText(message);
         messageLabel.setVisible(true);

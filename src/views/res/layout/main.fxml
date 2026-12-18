@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+
+<!--
+    Layout principal (carcasa): menú lateral + top bar + contentArea.
+    En contentArea se cargan los models de views/res/models (home, users, ...).
+-->
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="controllers.Main"
+            styleClass="home-root" stylesheets="@home.css"
+            prefWidth="1440" prefHeight="960">
+
+    <!-- Menú lateral reutilizable -->
+    <left>
+        <fx:include fx:id="menu" source="menu.xml"/>
+    </left>
+
+    <!-- MAIN -->
+    <center>
+        <VBox styleClass="main-content">
+
+            <!-- Top bar -->
+            <HBox styleClass="top-bar">
+                <HBox styleClass="search-box" HBox.hgrow="NEVER" prefWidth="510">
+                    <Region styleClass="icon, icon-search, search-icon"/>
+                    <TextField fx:id="searchField" styleClass="search-field"
+                               promptText="Buscar restaurantes, pedidos..." HBox.hgrow="ALWAYS"/>
+                </HBox>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <StackPane styleClass="bell-box">
+                    <Button styleClass="icon-button" onAction="#handleNotifications">
+                        <graphic><Region styleClass="icon, icon-bell, bell-icon"/></graphic>
+                    </Button>
+                    <Circle styleClass="bell-dot" radius="4" mouseTransparent="true"
+                            StackPane.alignment="TOP_RIGHT" translateX="-8" translateY="8"/>
+                </StackPane>
+
+                <Separator orientation="VERTICAL" styleClass="top-separator"/>
+
+                <MenuButton fx:id="userMenu" styleClass="user-menu" text="Victor Muñoz">
+                    <graphic>
+                        <StackPane styleClass="avatar">
+                            <Circle styleClass="avatar-circle" radius="18"/>
+                            <Label fx:id="avatarInitials" styleClass="avatar-text" text="VM"/>
+                        </StackPane>
+                    </graphic>
+                    <items>
+                        <MenuItem text="Mi perfil" onAction="#handleProfile"/>
+                        <MenuItem text="Cambiar contraseña" onAction="#handleChangePassword"/>
+                        <MenuItem text="Cerrar sesión" onAction="#handleLogout"/>
+                    </items>
+                </MenuButton>
+            </HBox>
+
+            <!-- Aquí se cargan los models (home, users, ...) -->
+            <StackPane fx:id="contentArea" VBox.vgrow="ALWAYS"/>
+        </VBox>
+    </center>
+</BorderPane>

@@ -15,22 +15,34 @@ import singui_front.SingUI_Front;
 import java.util.logging.Logger;
 
 /**
+ * Class dedicated to make simple the navigation. Get and save the Stage one
+ * single time, once the app is loaded. The controllers going to take the Stage from here.
+ *
  * @author Victor Muñoz
+ * @version 1.0
  */
-
-// Class dedicated to make simple the navigation. Get and save the Stage one 
-// single time, once the app is loaded. The controllers going to take the Stage from here.
 public class SceneManager {
     
     private static final Logger LOGGER = Logger.getLogger(SceneManager.class.getName());
 
+    /** Pantallas completas (sign_in, sign_up, change_password, main). */
+    public static final String LAYOUT_PATH = "/views/res/layout/";
+    /** Contenidos que se cargan dentro de Main (home, users, ...). */
+    public static final String MODELS_PATH = "/views/res/models/";
+
     public SceneManager() { }
-  
-    public static void changeView(String viewName){        
+
+    /**
+     * Sustituye la pantalla completa de la ventana principal.
+     *
+     * @param viewName nombre del FXML de views/res/layout sin extensión (p. ej. "main")
+     */
+    public static void changeLayout(String viewName){
+        LOGGER.info("Changing layout to: " + viewName);
         try {
             // Get the path of view
             URL resource = SceneManager.class.getResource(
-                "/views/res/models/" + viewName + ".fxml"
+                LAYOUT_PATH + viewName + ".fxml"
             );
             // Loader with the FXML to read
             FXMLLoader loader = new FXMLLoader(resource);
@@ -43,7 +55,7 @@ public class SceneManager {
             // Loading scene on the stage
             stage.setScene(scene);
         } catch (IOException e) {
-            LOGGER.severe("Could not load the view: " + viewName);
+            LOGGER.log(Level.SEVERE, "Could not load the layout: " + viewName, e);
         }      
     }
 }

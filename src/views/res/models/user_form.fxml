@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+    Ventana modal "Añadir usuario". La abre UserViewController (botón Añadir).
+    Pide los mismos datos que Sign Up.
+-->
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="controllers.models.UserFormController"
+      styleClass="user-form" prefWidth="620"
+      stylesheets="@styles/user_form.css">
+
+    <!-- Cabecera -->
+    <HBox styleClass="form-header">
+        <StackPane styleClass="form-badge">
+            <Region styleClass="form-icon, icon-user-add"/>
+        </StackPane>
+        <VBox spacing="2">
+            <Label styleClass="form-title" text="Nuevo usuario"/>
+            <Label styleClass="form-subtitle" text="Rellena los datos para dar de alta al usuario"/>
+        </VBox>
+    </HBox>
+
+    <VBox styleClass="form-body">
+
+        <!-- Datos personales -->
+        <Label styleClass="form-section" text="DATOS PERSONALES"/>
+        <GridPane styleClass="form-grid">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50"/>
+                <ColumnConstraints percentWidth="50"/>
+            </columnConstraints>
+            <VBox styleClass="form-field" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label styleClass="form-label" text="Nombre *"/>
+                <TextField fx:id="tfFirstName" styleClass="form-input" promptText="Nombre"/>
+            </VBox>
+            <VBox styleClass="form-field" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label styleClass="form-label" text="Apellido *"/>
+                <TextField fx:id="tfLastName" styleClass="form-input" promptText="Apellido"/>
+            </VBox>
+            <VBox styleClass="form-field" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                <Label styleClass="form-label" text="Email *"/>
+                <TextField fx:id="tfEmail" styleClass="form-input" promptText="correo@ejemplo.com"/>
+            </VBox>
+            <VBox styleClass="form-field" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <Label styleClass="form-label" text="Teléfono *"/>
+                <TextField fx:id="tfPhone" styleClass="form-input" promptText="+34 600 000 000"/>
+            </VBox>
+        </GridPane>
+
+        <!-- Acceso -->
+        <Label styleClass="form-section" text="ACCESO"/>
+        <GridPane styleClass="form-grid">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50"/>
+                <ColumnConstraints percentWidth="50"/>
+            </columnConstraints>
+            <VBox styleClass="form-field" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label styleClass="form-label" text="Contraseña *"/>
+                <PasswordField fx:id="pfPassword" styleClass="form-input" promptText="Mínimo 8 caracteres"/>
+            </VBox>
+            <VBox styleClass="form-field" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label styleClass="form-label" text="Confirmar contraseña *"/>
+                <PasswordField fx:id="pfConfirm" styleClass="form-input" promptText="Repite la contraseña"/>
+            </VBox>
+        </GridPane>
+        <Label fx:id="lbStrength" styleClass="form-hint" wrapText="true"/>
+
+        <!-- Dirección -->
+        <Label styleClass="form-section" text="DIRECCIÓN"/>
+        <GridPane styleClass="form-grid">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="40"/>
+                <ColumnConstraints percentWidth="35"/>
+                <ColumnConstraints percentWidth="25"/>
+            </columnConstraints>
+            <VBox styleClass="form-field" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.columnSpan="3">
+                <Label styleClass="form-label" text="Calle *"/>
+                <TextField fx:id="tfStreet" styleClass="form-input" promptText="Calle, número, piso"/>
+            </VBox>
+            <VBox styleClass="form-field" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                <Label styleClass="form-label" text="Ciudad *"/>
+                <TextField fx:id="tfCity" styleClass="form-input" promptText="Ciudad"/>
+            </VBox>
+            <VBox styleClass="form-field" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <Label styleClass="form-label" text="Provincia *"/>
+                <TextField fx:id="tfState" styleClass="form-input" promptText="Provincia"/>
+            </VBox>
+            <VBox styleClass="form-field" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                <Label styleClass="form-label" text="C. postal *"/>
+                <TextField fx:id="tfZip" styleClass="form-input" promptText="28001"/>
+            </VBox>
+        </GridPane>
+
+        <!-- Mensaje de error (oculto hasta que haya uno) -->
+        <Label fx:id="lbError" styleClass="form-error" wrapText="true" maxWidth="Infinity"/>
+    </VBox>
+
+    <!-- Pie con los botones -->
+    <HBox styleClass="form-footer">
+        <Label styleClass="form-required-note" text="* Campos obligatorios"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="btCancel" styleClass="form-btn, form-btn-secondary" text="Cancelar"
+                cancelButton="true" onAction="#handleCancel"/>
+        <Button fx:id="btSave" styleClass="form-btn, form-btn-primary" text="Guardar usuario"
+                defaultButton="true" onAction="#handleSave"/>
+    </HBox>
+</VBox>

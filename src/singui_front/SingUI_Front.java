@@ -18,7 +18,7 @@ public class SingUI_Front extends Application {
         
         Parent root = FXMLLoader.load(
             SingUI_Front.class.getResource(
-                "/views/res/models/sign_in.fxml"
+                "/views/res/layout/sign_in.fxml"
             )
         );
         

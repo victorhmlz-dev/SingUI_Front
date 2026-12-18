@@ -46,6 +46,11 @@
                     </HBox>
 
                     <HBox styleClass="auth-input">
+                        <Region styleClass="icon, icon-phone"/>
+                        <TextField fx:id="phoneField" promptText="Phone number" HBox.hgrow="ALWAYS"/>
+                    </HBox>
+
+                    <HBox styleClass="auth-input">
                         <Region styleClass="icon, icon-lock"/>
                         <StackPane alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
                             <PasswordField fx:id="passwordField" promptText="Password"/>
